@@ -8,8 +8,8 @@
    (stesso file: i percorsi qui sotto si adattano da soli). */
 "use strict";
 
-var CACHE = "vizi-in-viaggio-shell-v11";
-var RUNTIME = "vizi-in-viaggio-runtime-v11";
+var CACHE = "vizi-in-viaggio-shell-v12";
+var RUNTIME = "vizi-in-viaggio-runtime-v12";
 var SCOPE = self.registration.scope;
 var ROOT = SCOPE;
 

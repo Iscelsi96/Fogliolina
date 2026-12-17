@@ -47,4 +47,4 @@ L'APK si trova in `app/build/outputs/apk/debug/app-debug.apk`. In alternativa, s
 
 ## Feedback
 
-Il pulsante «Dicci la tua» in homepage apre un form (stelle, chiarezza delle leggi, cosa manca, testo libero, contatto opzionale) predisposto per **Firebase Firestore**. Finché la configurazione Firebase non è inserita nel codice (`FIREBASE_CONFIG` in `index.html`), il feedback viene salvato solo sul telefono dell'utente con avviso chiaro, senza fingere un invio.
+Il pulsante «Dicci la tua» in homepage apre un form (stelle, chiarezza delle leggi, cosa manca, testo libero, contatto opzionale) che scrive nella collection `feedback` di **Firestore** (progetto Firebase `vizi-in-viaggio`, utenti anonimi senza login; regole: solo creazione validata, nessuna lettura pubblica). **Firebase Analytics** web registra eventi anonimi (apertura, piattaforma web/PWA/APK, scheda paese/stato, tab leggi, Sorprendimi, invio feedback) senza dati personali. Per ora tutto via Web SDK, anche dentro la WebView Android: `google-services.json` servirà solo per Analytics nativo Android/Crashlytics.
