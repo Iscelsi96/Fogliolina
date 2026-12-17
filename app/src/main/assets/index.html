@@ -3536,6 +3536,7 @@ function bindLawTabs(){
   tabs.forEach(function(b){
     b.addEventListener("click", function(){
       var key = b.getAttribute("data-lawtab");
+      if(typeof trackEvent === "function") trackEvent("law_tab", {tab: key});
       tabs.forEach(function(x){ x.setAttribute("aria-selected", x === b ? "true" : "false"); });
       sheetBody.querySelectorAll("[data-lawpanel]").forEach(function(p){
         p.hidden = p.getAttribute("data-lawpanel") !== key;
@@ -3699,6 +3700,7 @@ function schedaHTML(opts){
 }
 
 function selectPaese(name, fly, fromHome){
+  if(typeof trackEvent === "function") trackEvent("country_open", {country: name});
   var p = paeseByName[name];
   if(!p && PAESI[name]) p = {name:name, data:PAESI[name], cat:PAESI[name].cat, clon:null, clat:null};
   if(!p) return;
@@ -3746,6 +3748,7 @@ function selectVirtuale(i, fly){
   }));
 }
 function selectStato(name){
+  if(typeof trackEvent === "function") trackEvent("state_open", {state: name});
   var s = STATI[name];
   if(!s) return;
   selected = {type:"stato", key:name};
@@ -4093,8 +4096,14 @@ function sorprendimi(){
   scelta.go();
   syncUsaSurpriseBtn();
 }
-document.getElementById("homeSurprise").addEventListener("click", sorprendimi);
-document.getElementById("usaSurpriseBtn").addEventListener("click", sorprendimi);
+document.getElementById("homeSurprise").addEventListener("click", function(){
+  if(typeof trackEvent === "function") trackEvent("surprise_me", {});
+  sorprendimi();
+});
+document.getElementById("usaSurpriseBtn").addEventListener("click", function(){
+  if(typeof trackEvent === "function") trackEvent("surprise_me", {});
+  sorprendimi();
+});
 
 /* ================= geolocalizzazione homepage =================
    In alto a destra: se il permesso di posizione è già concesso, all'apertura
@@ -4662,7 +4671,12 @@ if("serviceWorker" in navigator &&
    solo la creazione (create) da parte di chiunque, lettura solo a Ivan.
    Finché FIREBASE_CONFIG è null il feedback NON viene inviato: viene salvato
    in locale sul telefono e all'utente viene detto chiaramente. */
-var FIREBASE_CONFIG = null;
+var FIREBASE_CONFIG = {apiKey:"AIzaSyD-oizwb2nSZaPjlJlbU8sPdRIw5s98iZY",
+  authDomain:"vizi-in-viaggio.firebaseapp.com", projectId:"vizi-in-viaggio",
+  storageBucket:"vizi-in-viaggio.firebasestorage.app",
+  messagingSenderId:"849874297819",
+  appId:"1:849874297819:web:07e60d0fa7b32f17887dfe",
+  measurementId:"G-Y05PJ5BT4F"};
 var FB_LOCAL_KEY = "vizi-feedback-local";
 var fbStars = 0, fbClarity = "";
 function fbT(key){ try { return t(key); } catch(e){ return key; } }
@@ -4684,6 +4698,56 @@ function openFeedback(){
   document.getElementById("fbOverlay").hidden = false;
 }
 function closeFeedback(){ document.getElementById("fbOverlay").hidden = true; }
+
+/* Firebase Analytics (web SDK, anche dentro WebView APK): eventi anonimi,
+   nessun dato personale, nessun login. Gli eventi prima del caricamento
+   dell'SDK vengono messi in coda. */
+var fbAnalytics = null, fbEventQueue = [];
+function appPlatform(){
+  if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return "pwa";
+  if(window.location.protocol === "file:" || /; wv\)/.test(navigator.userAgent)) return "apk";
+  return "web";
+}
+function trackEvent(name, params){
+  try {
+    var p = params || {};
+    if(fbAnalytics && window.firebase && firebase.analytics){
+      firebase.analytics().logEvent(name, p);
+    } else {
+      fbEventQueue.push([name, p]);
+    }
+  } catch(e){}
+}
+(function initFirebase(){
+  if(!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) return;
+  var base = "https://www.gstatic.com/firebasejs/10.14.1/";
+  var files = ["firebase-app-compat.js","firebase-analytics-compat.js","firebase-firestore-compat.js"];
+  var i = 0;
+  function next(){
+    if(i >= files.length){
+      try {
+        if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        if(firebase.analytics && firebase.analytics.isSupported){
+          firebase.analytics.isSupported().then(function(ok){
+            if(ok){
+              fbAnalytics = firebase.analytics();
+              fbEventQueue.forEach(function(e){ fbAnalytics.logEvent(e[0], e[1]); });
+              fbEventQueue = [];
+            }
+          }).catch(function(){});
+        }
+      } catch(e){}
+      return;
+    }
+    var sc = document.createElement("script");
+    sc.src = base + files[i++];
+    sc.onload = next; sc.onerror = next;
+    document.head.appendChild(sc);
+  }
+  next();
+  trackEvent("app_open", {platform: appPlatform(),
+    language: (typeof LANG !== "undefined" ? LANG : "")});
+})();
 function fbPayload(){
   return {
     stelle: fbStars,
@@ -4692,7 +4756,7 @@ function fbPayload(){
     testo: document.getElementById("fbText").value.trim(),
     contatto: document.getElementById("fbContact").value.trim(),
     lingua: (typeof LANG !== "undefined" ? LANG : ""),
-    piattaforma: (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ? "pwa" : "web",
+    piattaforma: appPlatform(),
     data: new Date().toISOString()
   };
 }
@@ -4703,6 +4767,9 @@ function fbSaveLocal(p){
   } catch(e){}
 }
 function fbSendFirestore(p){
+  if(window.firebase && firebase.firestore && firebase.apps && firebase.apps.length){
+    return firebase.firestore().collection("feedback").add(p);
+  }
   var url = "https://firestore.googleapis.com/v1/projects/" +
     encodeURIComponent(FIREBASE_CONFIG.projectId) +
     "/databases/(default)/documents/feedback?key=" +
@@ -4757,6 +4824,7 @@ function fbSendFirestore(p){
     sendBtn.disabled = true;
     msg.textContent = fbT("fbSending");
     fbSendFirestore(p).then(function(){
+      trackEvent("feedback_submit", {stars: p.stelle, clarity: p.leggiChiare});
       msg.textContent = fbT("fbThanks");
       sendBtn.disabled = false;
       setTimeout(closeFeedback, 1600);
