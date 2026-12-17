@@ -373,7 +373,7 @@
       max-height:min(64dvh,560px); border-radius:26px; transform:translateY(calc(100% + 160px))}
     #sheet.open{transform:none}
   }
-  .sheet-scroll{overflow-y:auto; padding:18px 20px 20px; -webkit-overflow-scrolling:touch}
+  .sheet-scroll{flex:1; min-height:0; overflow-y:auto; overflow-anchor:none; padding:18px 20px 20px; -webkit-overflow-scrolling:touch}
   .sheet-top{display:flex; gap:14px; align-items:center}
   .sheet-mascot{flex:none; width:104px; display:flex; align-items:center; justify-content:center}
   .sheet-mascot[hidden]{display:none}
@@ -3490,7 +3490,8 @@ function bindLawTabs(){
       sheetBody.querySelectorAll("[data-badge]").forEach(function(p){
         p.hidden = p.getAttribute("data-badge") !== key;
       });
-      sheetBody.scrollTop = 0;
+      resetSheetScroll();
+      requestAnimationFrame(resetSheetScroll);
     });
   });
 }
@@ -3515,20 +3516,37 @@ function row(icon, title, text){
   return '<div class="row"><div class="ric">'+ICONS[icon]+'</div><div><h3>'+esc(title)+'</h3><p>'+esc(text)+'</p></div></div>';
 }
 var sheetTimer = null;
+/* Ogni scheda deve ripartire dall'inizio. Attenzione: azzerare scrollTop
+   mentre #sheet è display:none non ha effetto e il browser ripristina la
+   vecchia posizione alla riapertura: va fatto a scheda già visibile. */
+function resetSheetScroll(){
+  sheetBody.scrollTop = 0;
+  if(sheetBody.scrollTo) sheetBody.scrollTo(0, 0);
+}
 function openSheet(html){
   sheetBody.innerHTML = html;
-  sheetBody.scrollTop = 0;
   bindLocaliButtons();
   bindAttenzione();
   bindLawTabs();
   if(sheetTimer){ clearTimeout(sheetTimer); sheetTimer = null; }
   sheet.classList.add("shown");
-  requestAnimationFrame(function(){ requestAnimationFrame(function(){ sheet.classList.add("open"); }); });
+  resetSheetScroll();
+  requestAnimationFrame(function(){
+    resetSheetScroll();
+    requestAnimationFrame(function(){
+      sheet.classList.add("open");
+      resetSheetScroll();
+    });
+  });
 }
 function hideSheet(){
   sheet.classList.remove("open");
   if(sheetTimer) clearTimeout(sheetTimer);
-  sheetTimer = setTimeout(function(){ sheet.classList.remove("shown"); sheetTimer = null; }, 340);
+  sheetTimer = setTimeout(function(){
+    resetSheetScroll();
+    sheet.classList.remove("shown");
+    sheetTimer = null;
+  }, 340);
 }
 function closeSheet(){
   hideSheet();
