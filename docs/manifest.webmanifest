@@ -28,12 +28,5 @@
   "scope": "./",
   "short_name": "Vizi in viaggio",
   "start_url": "./",
-  "theme_color": "#159947",
-  "related_applications": [
-    {
-      "platform": "webapp",
-      "url": "https://iscelsi96.github.io/Fogliolina/manifest.webmanifest"
-    }
-  ],
-  "prefer_related_applications": false
+  "theme_color": "#159947"
 }
