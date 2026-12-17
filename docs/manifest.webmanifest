@@ -1,0 +1,32 @@
+{
+  "background_color": "#dcefe4",
+  "categories": [
+    "travel",
+    "reference"
+  ],
+  "description": "Mappamondo per turisti: leggi su cannabis THC e CBD per paese e per stato USA, zone a rischio e locali sulla mappa.",
+  "dir": "ltr",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "./",
+  "lang": "it",
+  "name": "Fogliolina",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Fogliolina",
+  "start_url": "./",
+  "theme_color": "#159947"
+}
