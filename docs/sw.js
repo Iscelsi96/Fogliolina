@@ -1,4 +1,4 @@
-/* Fogliolina — service worker.
+/* Vizi in viaggio (in sicurezza) — service worker.
    Cache dell'app shell per apertura rapida e uso offline di base.
    Le mappe online (tile e servizi esterni) restano sempre da rete:
    qui si intercettano solo le richieste GET della stessa origine.
@@ -8,8 +8,8 @@
    (stesso file: i percorsi qui sotto si adattano da soli). */
 "use strict";
 
-var CACHE = "fogliolina-shell-v10";
-var RUNTIME = "fogliolina-runtime-v10";
+var CACHE = "vizi-in-viaggio-shell-v11";
+var RUNTIME = "vizi-in-viaggio-runtime-v11";
 var SCOPE = self.registration.scope;
 var ROOT = SCOPE;
 

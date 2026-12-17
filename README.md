@@ -1,8 +1,10 @@
-# Fogliolina
+# Vizi in viaggio (in sicurezza)
 
-Prototipo di app per turisti sulle leggi su cannabis **THC e CBD** nel mondo.
+App per turisti sulle leggi su **cannabis, alcol e prostituzione** nel mondo: dove puoi, dove no, senza guai.
 
-## Cosa fa (versione 1.0)
+> Il repository GitHub e l'URL del sito restano `Fogliolina` per non rompere i link già condivisi.
+
+## Cosa fa
 
 - **Mappamondo 3D** girevole con zoom (pizzico, pulsanti +/-, doppio tocco) e ricerca del paese di destinazione.
 - Scheda per paese con la mascotte **fogliolina** in cinque versioni:
@@ -42,3 +44,7 @@ L'APK si trova in `app/build/outputs/apk/debug/app-debug.apk`. In alternativa, s
 - Pulsanti Uber / taxi verso il locale più vicino.
 - Locali dove mangiare vicino alla posizione (in futuro integrazione TheFork in Europa).
 - Locali sponsorizzati dichiarati sulla mappa.
+
+## Feedback
+
+Il pulsante «Dicci la tua» in homepage apre un form (stelle, chiarezza delle leggi, cosa manca, testo libero, contatto opzionale) predisposto per **Firebase Firestore**. Finché la configurazione Firebase non è inserita nel codice (`FIREBASE_CONFIG` in `index.html`), il feedback viene salvato solo sul telefono dell'utente con avviso chiaro, senza fingere un invio.

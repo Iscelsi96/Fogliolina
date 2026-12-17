@@ -4,7 +4,7 @@
     "travel",
     "reference"
   ],
-  "description": "Mappamondo per turisti: leggi su cannabis THC e CBD per paese e per stato USA, zone a rischio e locali sulla mappa.",
+  "description": "Vizi in viaggio (in sicurezza): leggi su cannabis, alcol e prostituzione per paese e stato USA, zone a rischio e locali sulla mappa.",
   "dir": "ltr",
   "display": "standalone",
   "icons": [
@@ -23,10 +23,17 @@
   ],
   "id": "./",
   "lang": "it",
-  "name": "Fogliolina",
+  "name": "Vizi in viaggio (in sicurezza)",
   "orientation": "portrait",
   "scope": "./",
-  "short_name": "Fogliolina",
+  "short_name": "Vizi in viaggio",
   "start_url": "./",
-  "theme_color": "#159947"
+  "theme_color": "#159947",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://iscelsi96.github.io/Fogliolina/manifest.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false
 }

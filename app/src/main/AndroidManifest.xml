@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application
-        android:label="Fogliolina"
+        android:label="Vizi in viaggio"
         android:icon="@drawable/ic_launcher"
         android:theme="@style/Theme.Fogliolina"
         android:usesCleartextTraffic="false">
