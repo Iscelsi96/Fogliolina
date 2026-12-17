@@ -339,13 +339,16 @@
   }
   .usahead h2{margin:0; font-size:clamp(19px,4.5vw,27px); line-height:1.1}
   .usahead p{margin:2px 0 0; font-size:13px; font-weight:700; color:var(--muted)}
-  #usaMapWrap{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; width:100%}
-  #usaMap{max-width:980px; width:100%; max-height:100%}
-  #usaMap path{stroke:var(--border); stroke-width:1.1; cursor:pointer; transition:opacity .2s}
-  #usaMap path:hover{stroke:#fff; stroke-width:2}
-  #usaMap path.sel{stroke:#fff; stroke-width:2.6}
+  #usaMapWrap{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; width:100%; position:relative; overflow:hidden; touch-action:none}
+  #usaMap{width:100%; height:100%; display:block; touch-action:none; cursor:grab}
+  #usaMap:active{cursor:grabbing}
+  /* in basso a sinistra in fila: a destra coprirebbe stati piccoli del Nord-Est e scheda */
+  #usaZoomCtl{z-index:26; top:auto; bottom:58px; right:auto; left:12px; transform:none; flex-direction:row}
+  #usaMap path{stroke:var(--border); stroke-width:var(--usa-stroke,1.1); cursor:pointer; transition:opacity .2s}
+  #usaMap path:hover{stroke:#fff; stroke-width:calc(var(--usa-stroke,1.1)*1.8)}
+  #usaMap path.sel{stroke:#fff; stroke-width:calc(var(--usa-stroke,1.1)*2.4)}
   #usaMap text{font-family:"Nunito",sans-serif; font-weight:800; fill:rgba(0,0,0,.55); pointer-events:none; text-anchor:middle}
-  #usaMap .dc-dot{fill:var(--c2); stroke:#fff; stroke-width:1.6; cursor:pointer}
+  #usaMap .dc-dot{fill:var(--c2); stroke:#fff; stroke-width:calc(var(--usa-stroke,1.1)*1.45); cursor:pointer}
 
   /* ---------- legenda ---------- */
   footer{position:relative; z-index:20; padding:4px 10px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
@@ -544,7 +547,7 @@
   .lg-pint{flex:none; width:40px; display:flex; justify-content:center}
   .lg-pint svg{width:34px; height:auto}
   #usaMap{height:100%}
-  .usa-inset{fill:none; stroke:var(--border); stroke-width:1.4; stroke-dasharray:5 4}
+  .usa-inset{fill:none; stroke:var(--border); stroke-width:calc(var(--usa-stroke,1.1)*1.27); stroke-dasharray:5 4}
   /* ---------- locali sulla mappa ---------- */
   .locali-cta{
     margin-top:14px; width:100%; border:0; border-radius:16px; padding:14px; cursor:pointer;
@@ -826,6 +829,11 @@
       </div>
     </div>
     <div id="usaMapWrap"><svg id="usaMap" role="img" aria-label="Mappa dei 50 stati USA colorati per categoria"></svg></div>
+    <div class="zoomctl" id="usaZoomCtl" aria-label="Zoom della mappa USA">
+      <button id="usaZoomIn" aria-label="Avvicina (zoom +)">+</button>
+      <button id="usaZoomOut" aria-label="Allontana (zoom −)">−</button>
+      <button id="usaZoomReset" class="zoomreset" aria-label="Torna alla vista intera">1×</button>
+    </div>
   </section>
 
   <div class="zoomctl" id="zoomCtl" aria-label="Zoom del mappamondo">
@@ -994,7 +1002,8 @@ window.I18N_UI = {
     "gpsSearching": "Cerco la tua posizione…",
     "gpsUnavailable": "Geolocalizzazione non supportata su questo dispositivo.",
     "hintGlobe": "Trascina per girare · Pizzica o doppio tocco per zoomare · Tocca un paese",
-    "hintUsa": "Tocca uno stato per la sua scheda",
+    "hintUsa": "Pizzica o usa +/− per zoomare · Trascina per spostarti · Tocca uno stato",
+    "usaZoomAria": "Zoom della mappa USA",
     "homeExplore": "Oppure esplora liberamente il mondo",
     "homeGreeting": "Ciao, qual è il prossimo posto che vorresti visitare?",
     "homeSearchHint": "Cerca un paese o uno stato USA e scopri cosa è legale lì: cannabis, alcol e prostituzione.",
@@ -1156,7 +1165,8 @@ window.I18N_UI = {
     "gpsSearching": "Finding your location…",
     "gpsUnavailable": "Geolocation isn’t supported on this device.",
     "hintGlobe": "Drag to spin · Pinch or double-tap to zoom · Tap a country",
-    "hintUsa": "Tap a state for its card",
+    "hintUsa": "Pinch or use +/− to zoom · Drag to move · Tap a state",
+    "usaZoomAria": "USA map zoom",
     "homeExplore": "Or freely explore the world",
     "homeGreeting": "Hi, what’s the next place you’d like to visit?",
     "homeSearchHint": "Search for a country or a US state and find out what’s legal there: cannabis, alcohol and prostitution.",
@@ -1318,7 +1328,8 @@ window.I18N_UI = {
     "gpsSearching": "Je cherche ta position…",
     "gpsUnavailable": "La géolocalisation n’est pas prise en charge sur cet appareil.",
     "hintGlobe": "Fais glisser pour tourner · Pince ou double-touche pour zoomer · Touche un pays",
-    "hintUsa": "Touche un État pour sa fiche",
+    "hintUsa": "Pince ou utilise +/− pour zoomer · Glisse pour te déplacer · Touche un État",
+    "usaZoomAria": "Zoom de la carte des États-Unis",
     "homeExplore": "Ou explore librement le monde",
     "homeGreeting": "Salut, quel est le prochain endroit que tu aimerais visiter ?",
     "homeSearchHint": "Cherche un pays ou un État américain et découvre ce qui y est légal : cannabis, alcool et prostitution.",
@@ -1480,7 +1491,8 @@ window.I18N_UI = {
     "gpsSearching": "Buscando tu ubicación…",
     "gpsUnavailable": "La geolocalización no es compatible con este dispositivo.",
     "hintGlobe": "Arrastra para girar · Pellizca o toca dos veces para ampliar · Toca un país",
-    "hintUsa": "Toca un estado para ver su ficha",
+    "hintUsa": "Pellizca o usa +/− para acercar · Arrastra para moverte · Toca un estado",
+    "usaZoomAria": "Zoom del mapa de EE. UU.",
     "homeExplore": "O explora libremente el mundo",
     "homeGreeting": "Hola, ¿cuál es el próximo lugar que te gustaría visitar?",
     "homeSearchHint": "Busca un país o un estado de EE. UU. y descubre qué es legal allí: cannabis, alcohol y prostitución.",
@@ -1642,7 +1654,8 @@ window.I18N_UI = {
     "gpsSearching": "Ich suche deinen Standort…",
     "gpsUnavailable": "Geolokalisierung wird auf diesem Gerät nicht unterstützt.",
     "hintGlobe": "Ziehen zum Drehen · Spreizen oder doppelt tippen zum Zoomen · Land antippen",
-    "hintUsa": "Tippe auf einen Bundesstaat für seine Übersicht",
+    "hintUsa": "Zum Zoomen kneifen oder +/− nutzen · Ziehen zum Verschieben · Bundesstaat antippen",
+    "usaZoomAria": "Zoom der USA-Karte",
     "homeExplore": "Oder erkunde die Welt frei",
     "homeGreeting": "Hallo, welchen Ort möchtest du als Nächstes besuchen?",
     "homeSearchHint": "Suche ein Land oder einen US-Bundesstaat und finde heraus, was dort legal ist: Cannabis, Alkohol und Prostitution.",
@@ -4556,6 +4569,10 @@ function selectStato(name){
 var usaView = document.getElementById("usaView");
 var usaSvg = document.getElementById("usaMap");
 var usaPaths = {};
+/* zoom/pan mappa USA: trasformazione sul gruppo SVG, coordinate 975x625 */
+var USA_ZOOM_MAX = 8;
+var usaZoom = {k:1, x:0, y:0};
+var usaSuppressClickUntil = 0;
 /* Alaska e Hawaii arrivano fuori dal riquadro (Alaska x -99..299, y 557..792):
    le riportiamo in due riquadri in basso a sinistra, come nelle mappe USA classiche,
    così tutti i 50 stati + DC sono visibili e toccabili. */
@@ -4567,7 +4584,8 @@ function usaPt(name, pt){
 function buildUSA(){
   usaSvg.setAttribute("viewBox", "0 0 975 625");
   usaSvg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-  var html = '<rect class="usa-inset" x="2" y="466" width="228" height="140" rx="10"/>' +
+  var html = '<g id="usaZoomG">' +
+             '<rect class="usa-inset" x="2" y="466" width="228" height="140" rx="10"/>' +
              '<rect class="usa-inset" x="240" y="526" width="122" height="84" rx="10"/>';
   USA_GEO.states.forEach(function(st){
     var s = STATI[st.name];
@@ -4593,22 +4611,28 @@ function buildUSA(){
     var cxp = xs.reduce(function(a,b){return a+b;},0)/xs.length;
     var cyp = ys.reduce(function(a,b){return a+b;},0)/ys.length;
     if(st.name === "District of Columbia"){
-      html += '<circle class="dc-dot" role="button" tabindex="0" aria-label="District of Columbia" data-state="District of Columbia" cx="'+cxp+'" cy="'+cyp+'" r="10"><title>'+esc(stateName("District of Columbia"))+'</title></circle>';
-      html += '<text x="'+(cxp+16)+'" y="'+(cyp+4)+'" font-size="13">DC</text>';
+      html += '<circle class="dc-dot" role="button" tabindex="0" aria-label="District of Columbia" data-state="District of Columbia" cx="'+cxp+'" cy="'+cyp+'" r="10" data-r="10"><title>'+esc(stateName("District of Columbia"))+'</title></circle>';
+      html += '<text x="'+(cxp+16)+'" y="'+(cyp+4)+'" font-size="13" data-fs="13">DC</text>';
     } else if(st.name === "Alaska" || st.name === "Hawaii"){
-      html += '<text x="'+cxp+'" y="'+(cyp+4)+'" font-size="13">'+s.abbr+'</text>';
+      html += '<text x="'+cxp+'" y="'+(cyp+4)+'" font-size="13" data-fs="13">'+s.abbr+'</text>';
     } else if(w > 34 && h > 22){
-      html += '<text x="'+cxp+'" y="'+(cyp+4)+'" font-size="'+(w>90?16:12.5)+'">'+s.abbr+'</text>';
+      var fs = (w>90?16:12.5);
+      html += '<text x="'+cxp+'" y="'+(cyp+4)+'" font-size="'+fs+'" data-fs="'+fs+'">'+s.abbr+'</text>';
     }
   });
+  html += '</g>';
   usaSvg.innerHTML = html;
   usaSvg.querySelectorAll("[data-state]").forEach(function(el){
     usaPaths[el.getAttribute("data-state")] = el;
-    el.addEventListener("click", function(){ selectStato(el.getAttribute("data-state")); });
+    el.addEventListener("click", function(){
+      if(Date.now() < usaSuppressClickUntil) return; /* era un trascinamento/pinch, non un tocco */
+      selectStato(el.getAttribute("data-state"));
+    });
     el.addEventListener("keydown", function(e){
       if(e.key === "Enter" || e.key === " "){ e.preventDefault(); selectStato(el.getAttribute("data-state")); }
     });
   });
+  applyUsaZoom();
 }
 function syncUsaSelection(){
   Object.keys(usaPaths).forEach(function(name){
@@ -4618,6 +4642,146 @@ function syncUsaSelection(){
     if(el.classList) el.classList.toggle("sel", !!(selected && selected.type==="stato" && selected.key===name));
   });
 }
+
+/* ================= zoom e spostamento mappa USA =================
+   Pinch con due dita, pulsanti +/−/1×, rotellina e trascinamento.
+   Lo zoom è ancorato al punto sotto le dita/cursore; il tocco singolo
+   continua ad aprire la scheda dello stato (click soppresso dopo
+   trascinamento o pinch). Alaska/Hawaii nei riquadri zoomano con tutto. */
+function clampUsaState(st){
+  st.k = Math.max(1, Math.min(USA_ZOOM_MAX, st.k));
+  if(st.k <= 1.001){ st.k = 1; st.x = 0; st.y = 0; return st; }
+  var m = 70; /* margine di overscroll in unità SVG */
+  st.x = Math.max(975 - 975*st.k - m, Math.min(m, st.x));
+  st.y = Math.max(625 - 625*st.k - m, Math.min(m, st.y));
+  return st;
+}
+function applyUsaZoom(){
+  clampUsaState(usaZoom);
+  var g = document.getElementById("usaZoomG");
+  if(g) g.setAttribute("transform",
+    "translate(" + usaZoom.x.toFixed(2) + " " + usaZoom.y.toFixed(2) + ") scale(" + usaZoom.k.toFixed(4) + ")");
+  /* bordi, etichette e punto DC contro-scalati: leggibili senza coprire gli stati piccoli */
+  usaSvg.style.setProperty("--usa-stroke", (1.1/Math.pow(usaZoom.k, 0.65)).toFixed(3));
+  var fsScale = 1/Math.sqrt(usaZoom.k);
+  usaSvg.querySelectorAll("text[data-fs]").forEach(function(el){
+    el.setAttribute("font-size", (parseFloat(el.getAttribute("data-fs"))*fsScale).toFixed(2));
+  });
+  usaSvg.querySelectorAll(".dc-dot[data-r]").forEach(function(el){
+    el.setAttribute("r", (parseFloat(el.getAttribute("data-r"))/Math.pow(usaZoom.k, 0.55)).toFixed(2));
+  });
+  usaSvg.classList.toggle("zoomed", usaZoom.k > 1.001);
+}
+var usaZoomAnim = null;
+function setUsaZoom(st, animate){
+  if(usaZoomAnim){ cancelAnimationFrame(usaZoomAnim); usaZoomAnim = null; }
+  clampUsaState(st);
+  if(!animate || reducedMotion){
+    usaZoom = st; applyUsaZoom(); return;
+  }
+  var from = {k:usaZoom.k, x:usaZoom.x, y:usaZoom.y}, t0 = performance.now();
+  function step(now){
+    var p = Math.min(1, (now - t0)/280), e = 1 - Math.pow(1-p, 3);
+    usaZoom = {k:from.k + (st.k-from.k)*e, x:from.x + (st.x-from.x)*e, y:from.y + (st.y-from.y)*e};
+    applyUsaZoom();
+    usaZoomAnim = (p < 1) ? requestAnimationFrame(step) : null;
+  }
+  usaZoomAnim = requestAnimationFrame(step);
+}
+function usaSvgPoint(clientX, clientY){
+  var rect = usaSvg.getBoundingClientRect();
+  var scale = Math.min(rect.width/975, rect.height/625) || 1;
+  return {
+    x:(clientX - rect.left - (rect.width - 975*scale)/2)/scale,
+    y:(clientY - rect.top - (rect.height - 625*scale)/2)/scale,
+    scale:scale
+  };
+}
+function usaZoomAt(factor, clientX, clientY, animate){
+  var rect = usaSvg.getBoundingClientRect();
+  if(clientX == null){ clientX = rect.left + rect.width/2; clientY = rect.top + rect.height/2; }
+  var p = usaSvgPoint(clientX, clientY);
+  var wx = (p.x - usaZoom.x)/usaZoom.k, wy = (p.y - usaZoom.y)/usaZoom.k;
+  var k = Math.max(1, Math.min(USA_ZOOM_MAX, usaZoom.k*factor));
+  setUsaZoom({k:k, x:p.x - wx*k, y:p.y - wy*k}, animate);
+}
+function resetUsaZoom(animate){ setUsaZoom({k:1, x:0, y:0}, animate); }
+document.getElementById("usaZoomIn").addEventListener("click", function(){ usaZoomAt(1.6, null, null, true); });
+document.getElementById("usaZoomOut").addEventListener("click", function(){ usaZoomAt(1/1.6, null, null, true); });
+document.getElementById("usaZoomReset").addEventListener("click", function(){ resetUsaZoom(true); });
+usaSvg.addEventListener("wheel", function(e){
+  e.preventDefault();
+  var dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+  usaZoomAt(Math.exp(-dy*0.0016), e.clientX, e.clientY, false);
+}, {passive:false});
+usaSvg.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+var usaPointers = {}, usaGesture = null;
+function usaPointerList(){
+  return Object.keys(usaPointers).map(function(id){ return usaPointers[id]; });
+}
+usaSvg.addEventListener("pointerdown", function(e){
+  if(e.pointerType === "mouse" && e.button > 0) return;
+  if(usaZoomAnim){ cancelAnimationFrame(usaZoomAnim); usaZoomAnim = null; }
+  usaPointers[e.pointerId] = {x:e.clientX, y:e.clientY};
+  var pts = usaPointerList();
+  if(pts.length === 1){
+    usaGesture = {moved:0, pinched:false, lastX:e.clientX, lastY:e.clientY, lastDist:0, lastMid:null};
+  } else if(pts.length === 2 && usaGesture){
+    usaGesture.pinched = true;
+    usaGesture.lastDist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+    usaGesture.lastMid = {x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2};
+  }
+  /* cattura sul bersaglio originale (lo stato): catturare sull'SVG
+     reindirizzerebbe il click e la scheda non si aprirebbe */
+  try { (e.target.setPointerCapture ? e.target : usaSvg).setPointerCapture(e.pointerId); } catch(err){}
+});
+usaSvg.addEventListener("pointermove", function(e){
+  if(!usaPointers[e.pointerId] || !usaGesture) return;
+  usaPointers[e.pointerId] = {x:e.clientX, y:e.clientY};
+  var pts = usaPointerList();
+  if(pts.length >= 2){
+    var dist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+    var mid = {x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2};
+    if(usaGesture.lastDist > 0 && dist > 0){
+      /* prima segui il punto medio (pan a due dita), poi zooma ancorato lì */
+      var sc = usaSvgPoint(mid.x, mid.y).scale;
+      usaZoom.x += (mid.x - usaGesture.lastMid.x)/sc;
+      usaZoom.y += (mid.y - usaGesture.lastMid.y)/sc;
+      usaGesture.moved += Math.abs(dist - usaGesture.lastDist);
+      usaZoomAt(dist/usaGesture.lastDist, mid.x, mid.y, false);
+    }
+    usaGesture.lastDist = dist; usaGesture.lastMid = mid;
+    usaGesture.lastX = e.clientX; usaGesture.lastY = e.clientY;
+    return;
+  }
+  var dx = e.clientX - usaGesture.lastX, dy = e.clientY - usaGesture.lastY;
+  usaGesture.lastX = e.clientX; usaGesture.lastY = e.clientY;
+  usaGesture.moved += Math.hypot(dx, dy);
+  if(usaZoom.k > 1.001 && usaGesture.moved > 2){
+    var scale = usaSvgPoint(e.clientX, e.clientY).scale;
+    usaZoom.x += dx/scale; usaZoom.y += dy/scale;
+    applyUsaZoom();
+  }
+});
+function usaEndPointer(e){
+  if(!usaPointers[e.pointerId]) return;
+  delete usaPointers[e.pointerId];
+  var pts = usaPointerList();
+  if(usaGesture && (usaGesture.pinched || usaGesture.moved > 9)){
+    usaSuppressClickUntil = Date.now() + 250;
+  }
+  if(pts.length === 1 && usaGesture){
+    /* resta un dito: riparti da lì, il rilascio non deve aprire schede */
+    usaGesture.lastX = pts[0].x; usaGesture.lastY = pts[0].y;
+    usaGesture.moved = 99; usaGesture.lastDist = 0; usaGesture.lastMid = null;
+  } else if(pts.length === 0){
+    usaGesture = null;
+  }
+}
+usaSvg.addEventListener("pointerup", usaEndPointer);
+usaSvg.addEventListener("pointercancel", usaEndPointer);
+
 function openUsaIntro(fromHome){
   selected = {type:"usa", fromHome:!!fromHome};
   openSheet(schedaHTML({
@@ -4638,6 +4802,7 @@ function openUsaIntro(fromHome){
   });
 }
 function openUSA(){
+  if(!usaOpen) resetUsaZoom(false);
   usaOpen = true;
   document.getElementById("globeTools").classList.add("hidden");
   document.getElementById("zoomCtl").classList.add("hidden");
@@ -5291,6 +5456,10 @@ function applyStaticTexts(){
   document.getElementById("zoomIn").setAttribute("aria-label", t("zoomIn"));
   document.getElementById("zoomOut").setAttribute("aria-label", t("zoomOut"));
   document.getElementById("zoomReset").setAttribute("aria-label", t("zoomReset"));
+  document.getElementById("usaZoomCtl").setAttribute("aria-label", t("usaZoomAria"));
+  document.getElementById("usaZoomIn").setAttribute("aria-label", t("zoomIn"));
+  document.getElementById("usaZoomOut").setAttribute("aria-label", t("zoomOut"));
+  document.getElementById("usaZoomReset").setAttribute("aria-label", t("zoomReset"));
   document.getElementById("localiView").setAttribute("aria-label", t("localiSectionAria"));
   document.getElementById("localiBackLabel").textContent = t("backSheet");
   localiFilter.placeholder = t("localiFilterPlaceholder");
