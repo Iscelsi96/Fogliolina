@@ -4555,6 +4555,22 @@ var FIREBASE_CONFIG = {apiKey:"AIzaSyD-oizwb2nSZaPjlJlbU8sPdRIw5s98iZY",
   appId:"1:849874297819:web:07e60d0fa7b32f17887dfe",
   measurementId:"G-Y05PJ5BT4F"};
 var FB_LOCAL_KEY = "vizi-feedback-local";
+/* Copia dei feedback su Google Sheets (Apps Script di Ivan): invio
+   parallelo e non bloccante, Firestore resta la copia principale. */
+var FB_SHEETS_URL = "https://script.google.com/macros/s/AKfycbyMXPUbb-9X9BLR6pUORimSQJyBVyNPgYFCIIXQUnryAD_NokK8Nk0WpjdijFsGl1l_/exec";
+function fbSendSheets(p){
+  try {
+    if(!window.fetch || !FB_SHEETS_URL) return;
+    var body = JSON.stringify({rating:p.rating, clarity:p.clarity,
+      missing:p.missing, message:p.message, contact:p.contact || "",
+      language:p.language, platform:p.platform});
+    /* no-cors + text/plain: niente preflight, risposta opaca ignorata.
+       Errori silenziosi: Sheets non deve bloccare la conferma utente. */
+    fetch(FB_SHEETS_URL, {method:"POST", mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"}, body:body,
+      keepalive:true}).catch(function(){});
+  } catch(e){}
+}
 var fbStars = 0, fbClarity = "";
 function fbT(key){ try { return t(key); } catch(e){ return key; } }
 function renderFeedbackTexts(){
@@ -4646,12 +4662,36 @@ function fbSaveLocal(p){
     arr.push(p); localStorage.setItem(FB_LOCAL_KEY, JSON.stringify(arr));
   } catch(e){}
 }
+var FB_TIMEOUT_MS = 10000;
+var FB_TIMEOUT_TEXT = {
+  it: "Invio non riuscito: controlla la connessione e riprova.",
+  en: "Sending failed: check your connection and try again.",
+  fr: "Échec de l'envoi : vérifiez votre connexion et réessayez.",
+  es: "No se pudo enviar: comprueba tu conexión e inténtalo de nuevo.",
+  de: "Senden fehlgeschlagen: Verbindung prüfen und erneut versuchen."
+};
+function fbTimeoutText(){
+  var lang = (typeof LANG !== "undefined" ? LANG : "it");
+  return FB_TIMEOUT_TEXT[lang] || FB_TIMEOUT_TEXT.en;
+}
+function fbWithTimeout(promise, ms){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var timer = setTimeout(function(){
+      if(!done){ done = true; reject(new Error("feedback timeout")); }
+    }, ms);
+    promise.then(function(v){
+      if(!done){ done = true; clearTimeout(timer); resolve(v); }
+    }, function(e){
+      if(!done){ done = true; clearTimeout(timer); reject(e); }
+    });
+  });
+}
 function fbSendFirestore(p){
-  if(window.firebase && firebase.firestore && firebase.apps && firebase.apps.length){
-    if(!p.createdAt) p.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-    return firebase.firestore().collection("feedback").add(p);
-  }
-  /* fallback REST: commit con transform REQUEST_TIME per createdAt */
+  /* REST diretto come strada principale: l'SDK Firestore, se la rete o la
+     CSP bloccano la connessione (es. pannello artifact), puo' lasciare la
+     promise in attesa per sempre senza errore. fetch + AbortController
+     garantiscono esito o errore entro FB_TIMEOUT_MS. */
   var fields = {};
   Object.keys(p).forEach(function(k){
     if(k === "createdAt") return;
@@ -4664,15 +4704,31 @@ function fbSendFirestore(p){
   var docName = "projects/" + FIREBASE_CONFIG.projectId +
     "/databases/(default)/documents/feedback/" +
     Math.random().toString(36).slice(2) + Date.now().toString(36);
-  return fetch(url, {method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({writes:[{
+  var body = JSON.stringify({writes:[{
       update:{name:docName, fields:fields},
       updateTransforms:[{fieldPath:"createdAt", setToServerValue:"REQUEST_TIME"}],
       currentDocument:{exists:false}
-    }]})}).then(function(r){
-      if(!r.ok) throw new Error("firestore " + r.status);
-      return r;
-    });
+    }]});
+  if(window.fetch){
+    var ctrl = (window.AbortController) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, FB_TIMEOUT_MS) : null;
+    var req = fetch(url, {method:"POST", headers:{"Content-Type":"application/json"},
+      body: body, signal: ctrl ? ctrl.signal : undefined}).then(function(r){
+        if(timer) clearTimeout(timer);
+        if(!r.ok) throw new Error("firestore " + r.status);
+        return r;
+      }, function(e){
+        if(timer) clearTimeout(timer);
+        throw e;
+      });
+    return fbWithTimeout(req, FB_TIMEOUT_MS);
+  }
+  if(window.firebase && firebase.firestore && firebase.apps && firebase.apps.length){
+    if(!p.createdAt) p.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+    return fbWithTimeout(
+      firebase.firestore().collection("feedback").add(p), FB_TIMEOUT_MS);
+  }
+  return Promise.reject(new Error("no transport"));
 }
 
 function initFeedback(){
@@ -4730,6 +4786,7 @@ function initFeedback(){
     }
     sendBtn.disabled = true;
     msg.textContent = fbT("fbSending");
+    fbSendSheets(p);
     fbSendFirestore(p).then(function(){
       trackEvent("feedback_submit", {stars: p.rating, clarity: p.clarity});
       msg.textContent = fbT("fbThanks");
@@ -4737,7 +4794,7 @@ function initFeedback(){
       setTimeout(closeFeedback, 1600);
     }).catch(function(){
       fbSaveLocal(p);
-      msg.textContent = fbT("fbError");
+      msg.textContent = fbTimeoutText();
       sendBtn.disabled = false;
     });
   });
