@@ -8,8 +8,8 @@
    (stesso file: i percorsi qui sotto si adattano da soli). */
 "use strict";
 
-var CACHE = "fogliolina-shell-v7";
-var RUNTIME = "fogliolina-runtime-v7";
+var CACHE = "fogliolina-shell-v8";
+var RUNTIME = "fogliolina-runtime-v8";
 var SCOPE = self.registration.scope;
 var ROOT = SCOPE;
 
