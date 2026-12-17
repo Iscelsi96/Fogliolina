@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Fogliolina" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#0e2a1a</item>
+        <item name="android:statusBarColor">#0e2a1a</item>
+    </style>
+</resources>
